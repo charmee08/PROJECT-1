@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 2 - Alarm Setting Features</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: white;
+      text-align: center;
+      overflow: hidden;
+      transition: background 1s ease;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+    }
+
+    .alarm-container {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 25px 30px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+      width: 320px;
+      transition: transform 0.3s ease;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.3);
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      margin: 6px 0;
+      cursor: pointer;
+      transition: 0.3s ease;
+      width: 100%;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.6);
+      color: black;
+      transform: scale(1.05);
+    }
+
+    .alarm-list {
+      margin-top: 15px;
+      font-size: 0.95rem;
+    }
+
+    .alarm-item {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      margin: 5px 0;
+      padding: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .smart-tip {
+      margin-top: 10px;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: #e0e0e0;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(1); box-shadow: 0 0 10px rgba(255, 255, 255, 0.2); }
+      50% { transform: scale(1.1); box-shadow: 0 0 40px rgba(255, 255, 255, 0.6); }
+      100% { transform: scale(1); box-shadow: 0 0 10px rgba(255, 255, 255, 0.2); }
+    }
+
+    /* 🌤️ Dynamic Background Themes */
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .morning {
+      background: linear-gradient(-45deg, #fbd452, #FFB300, #ff9900, #fecc35);
+      background-size: 400% 400%;
+      animation: gradientMove 12s ease infinite;
+    }
+
+    .afternoon {
+      background: linear-gradient(-45deg, #64B5F6, #2196F3, #126bc3, #42A5F5);
+      background-size: 400% 400%;
+      animation: gradientMove 12s ease infinite;
+    }
+
+    .evening {
+      background: linear-gradient(-45deg, #f46f47, #fe6334, #ee430f, #BF360C);
+      background-size: 400% 400%;
+      animation: gradientMove 12s ease infinite;
+    }
+
+    .night {
+      background: linear-gradient(-45deg, #1A237E, #0D47A1, #000000, #311B92);
+      background-size: 400% 400%;
+      animation: gradientMove 15s ease infinite;
+    }
+
+    /* === Right-Side Fixed Transparent Navigation ==== */
+    .side-nav {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 999;
+    }
+
+    .side-nav a {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 150px;  /* uniform width */
+      height: 45px;  /* uniform height */
+      background: rgba(255, 255, 255, 0.15); /* transparent */
+      color: white;
+      text-decoration: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 500;
+      backdrop-filter: blur(6px);
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .side-nav a:hover {
+      background: rgba(255, 255, 255, 0.35);
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- === Right Side Navigation === -->
+  <div class="side-nav">
+    <a href="index1.html">🕒 Clock</a>
+    <a href="index2.html">⏰ Alarm</a>
+    <a href="index3.html">🔔 Audio</a>
+    <a href="index4.html">🌤️ Weather</a>
+    <a href="index5.html">🎨 Theme</a>
+  </div>
+
+  <h1>⏰ Alarm Setting Features</h1>
+
+  <div class="alarm-container" id="alarmContainer">
+    <label for="alarmTime">Select Time:</label>
+    <input type="time" id="alarmTime" />
+    <label for="alarmLabel">Add Label (optional):</label>
+    <input type="text" id="alarmLabel" placeholder="e.g. Workout Time!" />
+    <button id="setAlarmBtn">Set Alarm</button>
+    <button id="smartAlarmBtn">🧠 Smart Alarm Suggestion</button>
+    <button id="recurringAlarmBtn">🔁 Set Recurring Smart Alarm</button>
+    <div class="smart-tip">Shake your device or solve a puzzle to dismiss!</div>
+    <div class="alarm-list" id="alarmList"></div>
+  </div>
+
+  <script>
+    // === Universal Navigation Fix ===
+    document.querySelectorAll(".side-nav a").forEach(link => {
+      link.addEventListener("click", e => {
+        e.preventDefault();
+        const target = link.getAttribute("href");
+        if (target && target !== window.location.pathname.split("/").pop()) {
+          window.location.href = target;
+        }
+      });
+    });
+
+    const alarmList = document.getElementById("alarmList");
+    const alarmTime = document.getElementById("alarmTime");
+    const alarmLabel = document.getElementById("alarmLabel");
+    const container = document.getElementById("alarmContainer");
+
+    const weekdaySound = new Audio("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg");
+    const weekendSound = new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
+    let currentSound = null;
+    let alarms = [];
+    let voiceInterval = null;
+    let femaleVoice = null;
+
+    function formatTime(date) {
+      let h = date.getHours();
+      let m = String(date.getMinutes()).padStart(2, "0");
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, "0")}:${m} ${ampm}`;
+    }
+
+    function convertTo12Hour(timeStr) {
+      const [h, m] = timeStr.split(":").map(Number);
+      const ampm = h >= 12 ? "PM" : "AM";
+      const hour = h % 12 || 12;
+      return `${String(hour).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ampm}`;
+    }
+
+    function getCurrentTime24() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function setAlarm() {
+      const time = alarmTime.value;
+      const label = alarmLabel.value.trim();
+      if (!time) return alert("Please select a valid time!");
+      const formatted12h = convertTo12Hour(time);
+      alarms.push({ time, label, formatted12h, active: true });
+      renderAlarms();
+      alert(`✅ Alarm set for ${formatted12h}${label ? " - " + label : ""}`);
+    }
+
+    function renderAlarms() {
+      alarmList.innerHTML = "";
+      alarms.forEach((a, i) => {
+        const div = document.createElement("div");
+        div.classList.add("alarm-item");
+        div.innerHTML = `⏰ ${a.formatted12h} ${a.label ? "- " + a.label : ""} 
+          <button onclick="deleteAlarm(${i})" style="background: rgba(255,0,0,0.3); border:none; border-radius:5px; color:white;">🗑️</button>`;
+        alarmList.appendChild(div);
+      });
+    }
+
+    function deleteAlarm(i) {
+      if (confirm("Delete this alarm?")) {
+        alarms.splice(i, 1);
+        renderAlarms();
+      }
+    }
+
+    function suggestSmartAlarm() {
+      const now = new Date();
+      const wakeCycles = [4.5, 6, 7.5, 9];
+      const suggestions = wakeCycles.map(cycle => formatTime(new Date(now.getTime() + cycle * 3600000)));
+      alert("🧠 Smart Alarm Suggestions:\n" + suggestions.join("\n"));
+    }
+
+    function triggerAlarm(alarm) {
+      const day = new Date().getDay();
+      const isWeekend = (day === 0 || day === 6);
+      currentSound = isWeekend ? weekendSound : weekdaySound;
+      currentSound.loop = true;
+      currentSound.play();
+      container.classList.add("shaking");
+      alert(`⏰ ${alarm.label || "Alarm!"}\nShake your device or solve a puzzle to dismiss!`);
+
+      const message = alarm.label
+        ? `It’s time for ${alarm.label}`
+        : "Your alarm is ringing. Please check your task.";
+
+      const speak = () => {
+        const utterance = new SpeechSynthesisUtterance(message);
+        utterance.rate = 1;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+        if (femaleVoice) utterance.voice = femaleVoice;
+        speechSynthesis.speak(utterance);
+      };
+
+      speak();
+      voiceInterval = setInterval(speak, 10000);
+    }
+
+    function solvePuzzleDismiss() {
+      const ans = prompt("Solve to dismiss:\n(8 × 2) + 6 = ?");
+      if (parseInt(ans) === 22) {
+        stopAlarm();
+        alert("✅ Correct! Alarm dismissed.");
+      } else alert("❌ Wrong answer! Try again.");
+    }
+
+    function stopAlarm() {
+      if (currentSound) {
+        currentSound.pause();
+        currentSound.currentTime = 0;
+      }
+      if (voiceInterval) {
+        clearInterval(voiceInterval);
+        voiceInterval = null;
+      }
+      speechSynthesis.cancel();
+      container.classList.remove("shaking");
+    }
+
+    setInterval(() => {
+      const now = getCurrentTime24();
+      alarms.forEach(a => {
+        if (a.active && a.time === now) {
+          a.active = false;
+          triggerAlarm(a);
+        }
+      });
+    }, 1000);
+
+    let lastShake = 0;
+    window.addEventListener("devicemotion", e => {
+      const acc = e.accelerationIncludingGravity;
+      const total = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
+      const now = Date.now();
+      if (total > 30 && now - lastShake > 1000) {
+        lastShake = now;
+        stopAlarm();
+        alert("📳 Alarm dismissed by shaking!");
+      }
+    });
+
+    function setRecurringSmartAlarm() {
+      const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+      const weekends = ["Saturday", "Sunday"];
+      alarms.push({ time: "07:00", label: "Weekday Morning", formatted12h: "07:00 AM", active: true, days: weekdays });
+      alarms.push({ time: "09:00", label: "Weekend Morning", formatted12h: "09:00 AM", active: true, days: weekends });
+      renderAlarms();
+      alert("🔁 Recurring Smart Alarms Added!");
+    }
+
+    function loadVoices() {
+      const voices = speechSynthesis.getVoices();
+      femaleVoice = voices.find(v => /female|Google UK English Female|Zira|Samantha/i.test(v.name));
+      if (!femaleVoice && voices.length > 0) femaleVoice = voices[0];
+    }
+    speechSynthesis.onvoiceschanged = loadVoices;
+    window.addEventListener("load", () => setTimeout(loadVoices, 500));
+
+    function updateBackground() {
+      const hour = new Date().getHours();
+      document.body.className = "";
+      if (hour >= 5 && hour < 12) document.body.classList.add("morning");
+      else if (hour >= 12 && hour < 17) document.body.classList.add("afternoon");
+      else if (hour >= 17 && hour < 20) document.body.classList.add("evening");
+      else document.body.classList.add("night");
+    }
+
+    updateBackground();
+    setInterval(updateBackground, 60000);
+
+    document.getElementById("setAlarmBtn").addEventListener("click", setAlarm);
+    document.getElementById("smartAlarmBtn").addEventListener("click", suggestSmartAlarm);
+    document.getElementById("recurringAlarmBtn").addEventListener("click", setRecurringSmartAlarm);
+    document.body.addEventListener("dblclick", solvePuzzleDismiss);
+  </script>
+</body>
+</html>

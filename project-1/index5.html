@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mood-Based Theme & Sound</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    transition: background 1s ease-in-out;
+    overflow: hidden;
+  }
+
+  h1 {
+    font-size: 2em;
+    margin-bottom: 10px;
+  }
+
+  p {
+    font-size: 1.1em;
+    margin-bottom: 30px;
+  }
+
+  .mood-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  button {
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    padding: 15px 25px;
+    border-radius: 30px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    backdrop-filter: blur(4px);
+  }
+
+  button:hover {
+    background: rgba(255, 255, 255, 0.4);
+    transform: scale(1.1);
+  }
+
+  /* Animated floating particles */
+  .particle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    animation: float 10s linear infinite;
+    opacity: 0.6;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) scale(0.8); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+  }
+
+  /* Themes */
+  .calm { background: linear-gradient(120deg, #89f7fe, #66a6ff); }
+  .focus { background: linear-gradient(135deg, #2b5876, #4e4376); }
+  .happy { background: linear-gradient(120deg, #f6d365, #fda085); }
+  .night { background: linear-gradient(160deg, #141E30, #243B55); }
+  .nature { background: linear-gradient(120deg, #56ab2f, #a8e063); }
+
+  .volume {
+    margin-top: 20px;
+  }
+
+  input[type="range"] {
+    width: 200px;
+  }
+
+  /* ===== Right Side Transparent Navigation Buttons ===== */
+  .side-buttons {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 999;
+  }
+
+  .side-buttons button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 160px;
+    height: 45px;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 500;
+    backdrop-filter: blur(6px);
+    transition: all 0.3s ease;
+    text-align: center;
+    border: none; /* Transparent border */
+    cursor: pointer;
+  }
+
+  .side-buttons button:hover {
+    background: rgba(255, 255, 255, 0.35);
+    transform: scale(1.05);
+  }
+
+  .side-buttons a {
+    text-decoration: none;
+  }
+</style>
+</head>
+<body class="calm">
+
+<h1>🎵 Theme & Sound Customization</h1>
+<p id="moodText">Select a mood to change the atmosphere ✨</p>
+
+<div class="mood-buttons">
+  <button onclick="setMood('calm')">🌊 Calm</button>
+  <button onclick="setMood('focus')">🎯 Focus</button>
+  <button onclick="setMood('happy')">😊 Happy</button>
+  <button onclick="setMood('night')">🌙 Night</button>
+  <button onclick="setMood('nature')">🌳 Nature</button>
+</div>
+
+<div class="volume">
+  🔊 Volume: <input type="range" id="volumeControl" min="0" max="1" step="0.1" value="0.5" onchange="setVolume(this.value)">
+</div>
+
+<!-- Updated audio tag with default volume -->
+<audio id="bgMusic" loop volume="0.5"></audio>
+
+<!-- Right Side Transparent Navigation Buttons -->
+<div class="side-buttons">
+  <a href="index1.html"><button>🕒 Clock</button></a>
+  <a href="index2.html"><button>⏰ Alarm</button></a>
+  <a href="index3.html"><button>🔔 Audio</button></a>
+  <a href="index4.html"><button>🌤️ Weather</button></a>
+  <a href="index5.html"><button>🎨 Theme</button></a>
+</div>
+
+<script>
+const bgMusic = document.getElementById('bgMusic');
+const moodText = document.getElementById('moodText');
+
+function setMood(mood) {
+  document.body.className = mood;
+  createParticles();
+  let message = '';
+  let music = '';
+
+  switch (mood) {
+    case 'calm':
+      message = "Enjoy your calm and peaceful moment 🌊";
+      music = "https://cdn.pixabay.com/download/audio/2022/03/15/audio_f7a210962b.mp3?filename=ambient-space-21929.mp3";
+      break;
+    case 'focus':
+      message = "Focus mode on 🎯 Stay productive!";
+      music = "https://cdn.pixabay.com/download/audio/2022/10/24/audio_64d96fa289.mp3?filename=soft-piano-ambient-12344.mp3";
+      break;
+    case 'happy':
+      message = "Be happy and positive 😊 Spread good vibes!";
+      music = "https://cdn.pixabay.com/download/audio/2023/02/22/audio_7c72edc46c.mp3?filename=upbeat-pop-background-140795.mp3";
+      break;
+    case 'night':
+      message = "Good night 🌙 Relax your mind and rest.";
+      music = "https://cdn.pixabay.com/download/audio/2021/11/18/audio_4a27b16b43.mp3?filename=calm-night-ambient-10143.mp3";
+      break;
+    case 'nature':
+      message = "Feel the fresh nature breeze 🌳";
+      music = "https://cdn.pixabay.com/download/audio/2022/03/16/audio_09c776f8de.mp3?filename=ocean-wave-ambient-21966.mp3";
+      break;
+  }
+
+  moodText.textContent = message;
+  speakText(message);
+  bgMusic.src = music;
+  bgMusic.play();
+  localStorage.setItem("selectedMood", mood);
+}
+
+function setVolume(value) {
+  bgMusic.volume = value;
+  localStorage.setItem("volumeLevel", value);
+}
+
+// Floating Particles
+function createParticles() {
+  document.querySelectorAll('.particle').forEach(p => p.remove());
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.classList.add('particle');
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (8 + Math.random() * 5) + 's';
+    p.style.background = 'rgba(255,255,255,0.8)';
+    document.body.appendChild(p);
+  }
+}
+
+// Voice Announcement
+function speakText(text) {
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.rate = 1;
+  msg.pitch = 1;
+  msg.volume = bgMusic.volume;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(msg);
+}
+
+// Load saved mood + volume
+window.onload = () => {
+  const savedMood = localStorage.getItem("selectedMood");
+  const savedVolume = localStorage.getItem("volumeLevel");
+  if (savedMood) setMood(savedMood);
+  if (savedVolume) {
+    bgMusic.volume = savedVolume;
+    document.getElementById("volumeControl").value = savedVolume;
+  }
+};
+</script>
+</body>
+</html>

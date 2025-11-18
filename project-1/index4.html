@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather & Greeting</title>
+<style>
+  /* Animated gradient background */
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    color: #fff;
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background 1s;
+  }
+
+  .box {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    padding: 30px;
+    border-radius: 16px;
+    width: 320px;
+    box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    transition: transform 0.3s;
+  }
+
+  .box:hover {
+    transform: scale(1.05);
+  }
+
+  h2 {
+    font-size: 1.5em;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px rgba(255,255,255,0.6);
+  }
+
+  #weather {
+    margin: 10px 0 20px;
+    font-size: 1em;
+  }
+
+  input {
+    width: 80%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    text-align: center;
+    outline: none;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 1em;
+  }
+
+  input::placeholder {
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* Centered show weather button */
+  .center-button {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .center-button button {
+    background: linear-gradient(45deg, #ffcc70, #ff8177);
+    color: #333;
+    font-weight: bold;
+    padding: 10px 20px;
+    border: none; /* Removed border */
+    border-radius: 8px;
+    cursor: pointer;
+    width: 150px;
+    height: 50px;
+    box-shadow: 0 0 10px rgba(255,193,7,0.6);
+    transition: 0.3s;
+  }
+
+  .center-button button:hover {
+    background: linear-gradient(45deg, #ff8177, #ffcc70);
+    box-shadow: 0 0 20px rgba(255,255,255,0.8);
+  }
+
+  /* ---------- Time-based Dynamic Backgrounds ---------- */
+  .morning {
+    background: linear-gradient(-45deg, #fbd452, #FFB300, #ff9900, #fecc35);
+    background-size: 400% 400%;
+    animation: gradientMove 12s ease infinite;
+  }
+
+  .afternoon {
+    background: linear-gradient(-45deg, #64B5F6, #2196F3, #126bc3, #42A5F5);
+    background-size: 400% 400%;
+    animation: gradientMove 12s ease infinite;
+  }
+
+  .evening {
+    background: linear-gradient(-45deg, #f46f47, #fe6334, #ee430f, #BF360C);
+    background-size: 400% 400%;
+    animation: gradientMove 12s ease infinite;
+  }
+
+  .night {
+    background: linear-gradient(-45deg, #1A237E, #0D47A1, #000000, #311B92);
+    background-size: 400% 400%;
+    animation: gradientMove 15s ease infinite;
+  }
+
+  /* ===== Right Side Transparent Navigation Buttons ===== */
+  .side-buttons {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 999;
+  }
+
+  .side-buttons button {
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     width: 160px;
+     height: 45px;
+     background: rgba(255, 255, 255, 0.15);
+     color: white;
+     text-decoration: none;
+     border-radius: 12px;
+     font-size: 1rem;
+     font-weight: 500;
+     backdrop-filter: blur(6px);
+     transition: all 0.3s ease;
+     text-align: center;
+     border: none; /* Removed border */
+  }
+
+  .side-buttons button:hover {
+    background: rgba(255, 255, 255, 0.35);
+    transform: scale(1.05);
+  }
+
+  .side-buttons a {
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h2 id="greeting">Loading...</h2>
+  <p id="weather">Enter a city below 👇</p>
+  <input type="text" id="city" placeholder="Enter city">
+  
+  <!-- Centered Show Weather Button -->
+  <div class="center-button">
+    <button onclick="showWeather()">Show Weather</button>
+  </div>
+</div>
+
+<!-- Right Side Navigation Buttons -->
+<div class="side-buttons">
+  <a href="index1.html"><button>🕒 Clock</button></a>
+  <a href="index2.html"><button>⏰ Alarm</button></a>
+  <a href="index3.html"><button>🔔 Audio</button></a>
+  <a href="index4.html"><button>🌤️ Weather</button></a>
+  <a href="index5.html"><button>🎨 Theme</button></a>
+</div>
+
+<script>
+function updateGreeting() {
+  const now = new Date();
+  const hour = now.getHours();
+  const day = now.toLocaleDateString('en-US', { weekday: 'long' });
+  let greet = "";
+
+  if (hour < 12) greet = "Good Morning 🌞";
+  else if (hour < 18) greet = "Good Afternoon 🌤";
+  else greet = "Good Evening 🌙";
+
+  const messages = [
+    "Keep shining ✨",
+    "Smile more 😄",
+    "You’re doing great 💪",
+    "Stay awesome 🌈"
+  ];
+
+  const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+  document.getElementById("greeting").textContent = `${greet} Happy ${day}! ${randomMsg}`;
+}
+
+function showWeather() {
+  const city = document.getElementById("city").value;
+  if (city === "") {
+    document.getElementById("weather").textContent = "Please enter a city!";
+  } else {
+    document.getElementById("weather").textContent = `Weather in ${city}: ☀️ Sunny, 29°C`;
+  }
+}
+
+updateGreeting();
+
+// ---------- Background Based on Time ----------
+function updateBackground() {
+  const hour = new Date().getHours();
+  document.body.classList.remove("morning", "afternoon", "evening", "night");
+
+  if (hour >= 5 && hour < 12) document.body.classList.add("morning");
+  else if (hour >= 12 && hour < 17) document.body.classList.add("afternoon");
+  else if (hour >= 17 && hour < 20) document.body.classList.add("evening");
+  else document.body.classList.add("night");
+}
+
+updateBackground();
+setInterval(updateBackground, 60000); // update every minute
+</script>
+</body>
+</html>
